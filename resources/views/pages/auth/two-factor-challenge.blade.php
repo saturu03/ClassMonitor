@@ -1,7 +1,7 @@
 <x-layouts::auth>
     <div class="flex flex-col gap-6">
         <div
-            class="relative w-full h-auto"
+            class="relative h-auto w-full"
             x-cloak
             x-data="{
                 showRecoveryInput: @js($errors->has('recovery_code')),
@@ -25,15 +25,15 @@
         >
             <div x-show="!showRecoveryInput">
                 <x-auth-header
-                    :title="__('Authentication Code')"
-                    :description="__('Enter the authentication code provided by your authenticator application.')"
+                    title="Kode autentikasi"
+                    description="Masukkan kode dari aplikasi autentikator Anda."
                 />
             </div>
 
             <div x-show="showRecoveryInput">
                 <x-auth-header
-                    :title="__('Recovery Code')"
-                    :description="__('Please confirm access to your account by entering one of your emergency recovery codes.')"
+                    title="Kode pemulihan"
+                    description="Konfirmasikan akses dengan salah satu kode pemulihan darurat Anda."
                 />
             </div>
 
@@ -42,12 +42,12 @@
 
                 <div class="space-y-5 text-center">
                     <div x-show="!showRecoveryInput">
-                        <div class="flex items-center justify-center my-5">
+                        <div class="my-5 flex items-center justify-center">
                             <flux:otp
                                 x-model="code"
                                 length="6"
                                 name="code"
-                                label="OTP Code"
+                                label="Kode OTP"
                                 label:sr-only
                                 class="mx-auto"
                              />
@@ -62,6 +62,7 @@
                                 x-ref="recovery_code"
                                 x-bind:required="showRecoveryInput"
                                 autocomplete="one-time-code"
+                                placeholder="Kode pemulihan"
                                 x-model="recovery_code"
                             />
                         </div>
@@ -73,20 +74,16 @@
                         @enderror
                     </div>
 
-                    <flux:button
-                        variant="primary"
-                        type="submit"
-                        class="w-full"
-                    >
-                        {{ __('Continue') }}
+                    <flux:button variant="primary" type="submit" class="w-full">
+                        Lanjutkan
                     </flux:button>
                 </div>
 
-                <div class="mt-5 space-x-0.5 text-sm leading-5 text-center">
-                    <span class="opacity-50">{{ __('or you can') }}</span>
-                    <div class="inline font-medium underline cursor-pointer opacity-80">
-                        <span x-show="!showRecoveryInput" @click="toggleInput()">{{ __('login using a recovery code') }}</span>
-                        <span x-show="showRecoveryInput" @click="toggleInput()">{{ __('login using an authentication code') }}</span>
+                <div class="mt-5 space-x-0.5 text-center text-sm leading-5">
+                    <span class="opacity-50">atau Anda dapat</span>
+                    <div class="inline cursor-pointer font-medium underline opacity-80">
+                        <span x-show="!showRecoveryInput" @click="toggleInput()">masuk dengan kode pemulihan</span>
+                        <span x-show="showRecoveryInput" @click="toggleInput()">masuk dengan kode autentikasi</span>
                     </div>
                 </div>
             </form>
