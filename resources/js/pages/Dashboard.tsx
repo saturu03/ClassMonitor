@@ -1,331 +1,205 @@
-import { router } from '@inertiajs/react';
-import {
-    AlertTriangle,
-    MonitorSmartphone,
-    RefreshCw,
-    School,
-    ScreenShare,
-    Wifi,
-    WifiOff,
-} from 'lucide-react';
-import { useState, type ReactNode } from 'react';
 
-import { AppShell } from '@/components/layout/AppShell';
-import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
-import { Card, CardBody, CardHeader } from '@/components/ui/Card';
-import { EmptyState } from '@/components/ui/State';
-import { PageHeader } from '@/components/ui/PageHeader';
-import { cn } from '@/lib/utils';
-import { formatNumber, formatRelative } from '@/lib/format';
-import type { ClassroomSummary, DashboardStats, DeviceSummary } from '@/types';
+import { Head, useForm } from "@inertiajs/react";
+import { FormEvent, useState } from "react";
 
-interface DashboardProps {
-    stats: DashboardStats;
-    classrooms: ClassroomSummary[];
-    devices: DeviceSummary[];
-}
+export default function Login() {
+    const [showPassword, setShowPassword] = useState(false);
 
-function StatCard({
-    label,
-    value,
-    icon,
-    accent,
-    hint,
-}: {
-    label: string;
-    value: number;
-    icon: ReactNode;
-    accent: 'navy' | 'emerald' | 'zinc' | 'amber';
-    hint?: string;
-}) {
-    const accents = {
-        navy: 'bg-navy-50 text-navy-700 ring-navy-100',
-        emerald: 'bg-emerald-50 text-emerald-700 ring-emerald-100',
-        zinc: 'bg-zinc-100 text-zinc-600 ring-zinc-200',
-        amber: 'bg-amber-50 text-amber-700 ring-amber-100',
-    } as const;
+    const { data, setData, post, processing, errors } = useForm({
+        email: "",
+        password: "",
+        remember: false,
+    });
 
-    return (
-        <Card>
-            <CardBody className="flex items-start justify-between gap-4">
-                <div className="min-w-0">
-                    <p className="text-xs font-medium text-zinc-500">{label}</p>
-                    <p className="mt-1 text-2xl font-semibold tracking-tight text-zinc-900 tabular-nums">
-                        {formatNumber(value)}
-                    </p>
-                    {hint ? (
-                        <p className="mt-1 text-[11px] text-zinc-500">{hint}</p>
-                    ) : null}
-                </div>
-                <span
-                    aria-hidden="true"
-                    className={cn(
-                        'flex size-10 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset',
-                        accents[accent],
-                    )}
-                >
-                    {icon}
-                </span>
-            </CardBody>
-        </Card>
-    );
-}
-
-function DeviceTile({ device }: { device: DeviceSummary }) {
-    return (
-        <li
-            className={cn(
-                'flex flex-col gap-3 rounded-xl border bg-white p-4 shadow-sm transition-colors',
-                device.isOnline ? 'border-emerald-200' : 'border-zinc-200',
-            )}
-        >
-            <div className="flex items-start justify-between gap-3">
-                <div className="flex min-w-0 items-start gap-3">
-                    <span
-                        aria-hidden="true"
-                        className={cn(
-                            'flex size-9 shrink-0 items-center justify-center rounded-lg',
-                            device.isOnline
-                                ? 'bg-emerald-50 text-emerald-700'
-                                : 'bg-zinc-100 text-zinc-500',
-                        )}
-                    >
-                        <MonitorSmartphone className="size-4.5" />
-                    </span>
-                    <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-zinc-900">
-                            {device.name}
-                        </p>
-                        <p className="truncate text-[11px] text-zinc-500">
-                            {device.classroomName ?? 'Belum ditugaskan'}
-                        </p>
-                    </div>
-                </div>
-
-                <Badge
-                    tone={device.isOnline ? 'success' : 'neutral'}
-                    dot
-                    className="shrink-0"
-                >
-                    {device.isOnline ? 'Online' : 'Offline'}
-                </Badge>
-            </div>
-
-            <div className="flex items-center justify-between gap-2 border-t border-zinc-100 pt-3 text-[11px] text-zinc-500">
-                <span className="truncate" title={device.hostname ?? undefined}>
-                    {device.hostname ?? 'Hostname belum dilaporkan'}
-                </span>
-                <span className="shrink-0">
-                    {device.isOnline
-                        ? 'Aktif'
-                        : formatRelative(device.lastSeenAt)}
-                </span>
-            </div>
-        </li>
-    );
-}
-
-export default function Dashboard({
-    stats,
-    classrooms,
-    devices,
-}: DashboardProps) {
-    const [refreshing, setRefreshing] = useState(false);
-
-    const refresh = () => {
-        router.reload({
-            only: ['stats', 'classrooms', 'devices'],
-            onStart: () => setRefreshing(true),
-            onFinish: () => setRefreshing(false),
-        });
+    const handleSubmit = (e: FormEvent) => {
+        e.preventDefault();
+        post("/login");
     };
 
     return (
-        <AppShell title="Dasbor">
-            <PageHeader
-                title="Dasbor"
-                description="Ringkasan komputer laboratorium, status kehadiran, dan sesi pemantauan yang sedang berjalan."
-                actions={
-                    <Button
-                        variant="secondary"
-                        size="sm"
-                        onClick={refresh}
-                        disabled={refreshing}
-                    >
-                        <RefreshCw
-                            className={cn(
-                                'size-4',
-                                refreshing && 'animate-spin',
-                            )}
-                            aria-hidden="true"
-                        />
-                        {refreshing ? 'Menyegarkan…' : 'Segarkan'}
-                    </Button>
-                }
-            />
+        <>
+            <Head title="Login - ClassMonitor" />
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                <StatCard
-                    label="Total Komputer"
-                    value={stats.totalComputers}
-                    icon={<MonitorSmartphone className="size-5" />}
-                    accent="navy"
-                    hint={`${formatNumber(stats.totalClassrooms)} kelas aktif`}
-                />
-                <StatCard
-                    label="Online"
-                    value={stats.onlineComputers}
-                    icon={<Wifi className="size-5" />}
-                    accent="emerald"
-                    hint="Heartbeat dalam 60 detik terakhir"
-                />
-                <StatCard
-                    label="Offline"
-                    value={stats.offlineComputers}
-                    icon={<WifiOff className="size-5" />}
-                    accent="zinc"
-                    hint="Tidak ada heartbeat terbaru"
-                />
-                <StatCard
-                    label="Sesi Pemantauan"
-                    value={stats.activeSessions}
-                    icon={<ScreenShare className="size-5" />}
-                    accent="amber"
-                    hint="Sedang berlangsung"
-                />
-            </div>
+            <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center px-4 py-10">
 
-            {stats.pendingDevices > 0 ? (
-                <div
-                    role="status"
-                    className="flex flex-wrap items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3"
-                >
-                    <AlertTriangle
-                        className="mt-0.5 size-4.5 shrink-0 text-amber-700"
-                        aria-hidden="true"
-                    />
-                    <div className="min-w-0 flex-1">
-                        <p className="text-sm font-semibold text-amber-900">
-                            {formatNumber(stats.pendingDevices)} perangkat
-                            menunggu persetujuan
-                        </p>
-                        <p className="mt-0.5 text-xs text-amber-800">
-                            Setujui perangkat di menu Komputer sebelum dapat
-                            dipantau. Persetujuan tersedia pada tahap
-                            berikutnya.
+                {/* Logo dan nama aplikasi */}
+                <div className="mb-8 text-center">
+                    <div className="flex items-center justify-center gap-3 mb-3">
+                        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-600 text-white">
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                className="h-7 w-7"
+                            >
+                                <path d="M2 8l10-5 10 5-10 5L2 8Z" />
+                                <path d="M6 10v5c4 3 8 3 12 0v-5" />
+                                <path d="M22 8v7" />
+                            </svg>
+                        </div>
+
+                        <h1 className="text-3xl font-bold text-slate-900">
+                            ClassMonitor
+                        </h1>
+                    </div>
+
+                    <p className="text-sm text-slate-500">
+                        Sistem Manajemen Komputer Laboratorium
+                    </p>
+                </div>
+
+                {/* Kotak login */}
+                <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-md">
+
+                    <div className="mb-7 text-center">
+                        <h2 className="text-2xl font-bold text-slate-900">
+                            Masuk ke akun Anda
+                        </h2>
+
+                        <p className="mt-2 text-sm text-slate-500">
+                            Silakan login untuk melanjutkan
                         </p>
                     </div>
+
+                    <form onSubmit={handleSubmit} className="space-y-5">
+
+                        {/* Email */}
+                        <div>
+                            <label
+                                htmlFor="email"
+                                className="mb-2 block text-sm font-medium text-slate-700"
+                            >
+                                Email atau Username
+                            </label>
+
+                            <input
+                                id="email"
+                                type="text"
+                                autoComplete="username"
+                                value={data.email}
+                                onChange={(e) =>
+                                    setData("email", e.target.value)
+                                }
+                                placeholder="Masukkan email atau username"
+                                required
+                                className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                            />
+
+                            {errors.email && (
+                                <p className="mt-1 text-sm text-red-500">
+                                    {errors.email}
+                                </p>
+                            )}
+                        </div>
+
+                        {/* Password */}
+                        <div>
+                            <label
+                                htmlFor="password"
+                                className="mb-2 block text-sm font-medium text-slate-700"
+                            >
+                                Password
+                            </label>
+
+                            <div className="relative">
+                                <input
+                                    id="password"
+                                    type={showPassword ? "text" : "password"}
+                                    autoComplete="current-password"
+                                    value={data.password}
+                                    onChange={(e) =>
+                                        setData("password", e.target.value)
+                                    }
+                                    placeholder="Masukkan password"
+                                    required
+                                    className="w-full rounded-lg border border-slate-300 px-4 py-3 pr-16 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                                />
+
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        setShowPassword(!showPassword)
+                                    }
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-blue-600 hover:text-blue-800"
+                                >
+                                    {showPassword ? "Sembunyi" : "Lihat"}
+                                </button>
+                            </div>
+
+                            {errors.password && (
+                                <p className="mt-1 text-sm text-red-500">
+                                    {errors.password}
+                                </p>
+                            )}
+                        </div>
+
+                        {/* Ingat saya */}
+                        <div className="flex items-center justify-between">
+                            <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-600">
+                                <input
+                                    type="checkbox"
+                                    checked={data.remember}
+                                    onChange={(e) =>
+                                        setData("remember", e.target.checked)
+                                    }
+                                    className="h-4 w-4 rounded border-slate-300 accent-blue-600"
+                                />
+                                Ingat saya
+                            </label>
+
+                            <a
+                                href="/forgot-password"
+                                className="text-sm font-medium text-blue-600 hover:underline"
+                            >
+                                Lupa password?
+                            </a>
+                        </div>
+
+                        {/* Tombol login */}
+                        <button
+                            type="submit"
+                            disabled={processing}
+                            className="w-full rounded-lg bg-blue-600 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                            {processing ? "Sedang masuk..." : "Masuk"}
+                        </button>
+                    </form>
+
+                    {/* Pemisah */}
+                    <div className="my-6 flex items-center gap-4">
+                        <div className="h-px flex-1 bg-slate-200" />
+                        <span className="text-sm text-slate-400">atau</span>
+                        <div className="h-px flex-1 bg-slate-200" />
+                    </div>
+
+                    {/* Login Google */}
+                    <button
+                        type="button"
+                        disabled
+                        className="w-full rounded-lg border border-slate-300 py-3 text-sm font-medium text-slate-600"
+                    >
+                        Masuk dengan Google
+                    </button>
+
+                    {/* Daftar akun */}
+                    <p className="mt-6 text-center text-sm text-slate-500">
+                        Belum punya akun?{" "}
+                        <a
+                            href="/register"
+                            className="font-semibold text-blue-600 hover:underline"
+                        >
+                            Daftar di sini
+                        </a>
+                    </p>
                 </div>
-            ) : null}
 
-            <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-                <Card className="xl:col-span-2">
-                    <CardHeader
-                        title="Komputer Terpantau"
-                        description={`Menampilkan ${formatNumber(devices.length)} perangkat yang sudah disetujui.`}
-                        action={
-                            <Badge tone="info" dot>
-                                {formatNumber(stats.onlineComputers)} online
-                            </Badge>
-                        }
-                    />
-                    {devices.length === 0 ? (
-                        <EmptyState
-                            icon={<MonitorSmartphone className="size-5" />}
-                            title="Belum ada komputer terdaftar"
-                            description="Instal agen ClassMonitor pada komputer laboratorium lalu setujui perangkat yang muncul."
-                        />
-                    ) : (
-                        <CardBody>
-                            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                                {devices.map((device) => (
-                                    <DeviceTile
-                                        key={device.id}
-                                        device={device}
-                                    />
-                                ))}
-                            </ul>
-                        </CardBody>
-                    )}
-                </Card>
-
-                <Card>
-                    <CardHeader
-                        title="Kelas Anda"
-                        description="Ringkasan perangkat per kelas."
-                        action={<School className="size-4 text-zinc-400" aria-hidden="true" />}
-                    />
-                    {classrooms.length === 0 ? (
-                        <EmptyState
-                            icon={<School className="size-5" />}
-                            title="Belum ada kelas"
-                            description="Buat kelas untuk mengelompokkan komputer laboratorium."
-                        />
-                    ) : (
-                        <ul className="divide-y divide-zinc-100">
-                            {classrooms.map((classroom) => {
-                                const ratio =
-                                    classroom.deviceCount === 0
-                                        ? 0
-                                        : Math.round(
-                                              (classroom.onlineCount /
-                                                  classroom.deviceCount) *
-                                                  100,
-                                          );
-
-                                return (
-                                    <li
-                                        key={classroom.id}
-                                        className="px-5 py-3.5"
-                                    >
-                                        <div className="flex items-start justify-between gap-3">
-                                            <div className="min-w-0">
-                                                <p className="truncate text-sm font-medium text-zinc-900">
-                                                    {classroom.name}
-                                                </p>
-                                                <p className="truncate text-[11px] text-zinc-500">
-                                                    {classroom.code}
-                                                    {classroom.location
-                                                        ? ` · ${classroom.location}`
-                                                        : ''}
-                                                </p>
-                                            </div>
-                                            <span className="shrink-0 text-xs text-zinc-500 tabular-nums">
-                                                {formatNumber(
-                                                    classroom.onlineCount,
-                                                )}
-                                                /
-                                                {formatNumber(
-                                                    classroom.deviceCount,
-                                                )}
-                                            </span>
-                                        </div>
-                                        <div
-                                            className="mt-2 h-1.5 overflow-hidden rounded-full bg-zinc-100"
-                                            role="progressbar"
-                                            aria-valuenow={ratio}
-                                            aria-valuemin={0}
-                                            aria-valuemax={100}
-                                            aria-label={`${classroom.name}: ${ratio}% komputer online`}
-                                        >
-                                            <div
-                                                className={cn(
-                                                    'h-full rounded-full transition-[width]',
-                                                    ratio === 100
-                                                        ? 'bg-emerald-500'
-                                                        : 'bg-navy-600',
-                                                )}
-                                                style={{ width: `${ratio}%` }}
-                                            />
-                                        </div>
-                                    </li>
-                                );
-                            })}
-                        </ul>
-                    )}
-                </Card>
+                {/* Footer */}
+                <p className="mt-8 text-sm text-slate-400">
+                    © 2026 ClassMonitor. Semua hak dilindungi.
+                </p>
             </div>
-        </AppShell>
+        </>
     );
 }

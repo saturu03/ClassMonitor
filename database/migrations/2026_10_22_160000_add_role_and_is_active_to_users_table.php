@@ -9,14 +9,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->enum('role', ['admin', 'teacher'])
-                ->default('teacher')
+            $table->enum('role', ['admin', 'petugas'])
+                ->default('petugas')
                 ->after('password')
-                ->index();
-
-            $table->boolean('is_active')
-                ->default(true)
-                ->after('role')
                 ->index();
         });
     }
@@ -25,8 +20,7 @@ return new class extends Migration
     {
         Schema::table('users', function (Blueprint $table) {
             $table->dropIndex(['role']);
-            $table->dropIndex(['is_active']);
-            $table->dropColumn(['role', 'is_active']);
+            $table->dropColumn('role');
         });
     }
 };

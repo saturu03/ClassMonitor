@@ -2,12 +2,9 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Enums\UserRole;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
@@ -22,9 +19,6 @@ class User extends Authenticatable
     /**
      * The attributes that are mass assignable.
      *
-     * `role` dan `is_active` sengaja tidak mass-assignable agar tidak bisa
-     * dinaikkan lewat input form; ubah secara eksplisit di controller admin.
-     *
      * @var list<string>
      */
     protected $fillable = [
@@ -34,21 +28,17 @@ class User extends Authenticatable
     ];
 
     /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'role' => 'petugas',
+    ];
+
+    /**
      * The attributes that should be hidden for serialization.
      *
      * @var list<string>
      */
-    /**
-     * Nilai default agar user yang baru dibuat langsung memiliki role yang
-     * dapat dibaca, tanpa menunggu refresh dari database.
-     *
-     * @var array<string, mixed>
-     */
-    protected $attributes = [
-        'role' => UserRole::Teacher->value,
-        'is_active' => true,
-    ];
-
     protected $hidden = [
         'password',
         'two_factor_secret',
@@ -67,13 +57,9 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'role' => UserRole::class,
-            'is_active' => 'boolean',
         ];
     }
 
-    /**
-     * Get the user's initials
-     */
     public function initials(): string
     {
         return Str::of($this->name)
@@ -83,28 +69,13 @@ class User extends Authenticatable
             ->implode('');
     }
 
-    /**
-     * Kelas tempat pengguna terdaftar sebagai anggota.
-     *
-     * @return BelongsToMany<Classroom, $this>
-     */
-    public function classrooms(): BelongsToMany
-    {
-        return $this->belongsToMany(Classroom::class)
-            ->withPivot('role')
-            ->withTimestamps();
-    }
-
-    /**
-     * @return HasMany<MonitoringSession, $this>
-     */
-    public function monitoringSessions(): HasMany
-    {
-        return $this->hasMany(MonitoringSession::class, 'teacher_id');
-    }
-
     public function isAdmin(): bool
     {
-        return $this->role === UserRole::Admin;
+        return $this->role === UserRole::Admin || $this->role?->value === 'admin';
+    }
+
+    public function isPetugas(): bool
+    {
+        return $this->role === UserRole::Petugas || $this->role?->value === 'petugas';
     }
 }
